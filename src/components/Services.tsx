@@ -1,9 +1,19 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { Brain, Code, Server, Rocket, XCircle, Send } from "lucide-react";
+import {
+  Brain,
+  Code,
+  Server,
+  Rocket,
+  ArrowUpRight,
+  Send,
+  Search,
+  PenTool,
+  Hammer,
+  CheckCircle2,
+} from "lucide-react";
 import Link from "next/link";
 
 interface Service {
@@ -11,217 +21,343 @@ interface Service {
   title: string;
   desc: string;
   details: string;
+  bestFor: string;
   tools: string[];
-  gradient: string;
 }
 
 const services: Service[] = [
   {
     icon: Brain,
-    title: "AI Integration for Web Apps",
-    desc: "Empower your products with intelligent AI features — chatbots, recommendation systems, or predictive insights.",
+    title: "AI Integration",
+    desc: "Adding real intelligence to products — not a chatbot bolted on, but AI woven into the workflow.",
     details:
-      "From concept to production, I integrate ML models, LLMs, and APIs like Gemini or OpenAI into web apps, making them smarter and adaptive — tailored for your business needs.",
-    tools: ["Gemini API", "FastAPI", "TensorFlow", "Python", "Firebase"],
-    gradient: "from-cyan-500/20 via-blue-400/10 to-transparent",
+      "I integrate LLMs, ML models, and AI APIs like Gemini into applications so they can generate, classify, summarize, or recommend — with proper error handling, rate limits, and fallback states, not just a happy-path demo.",
+    bestFor: "Products that need generation, search, or decisioning built on top of user or business data.",
+    tools: ["Gemini API", "FastAPI", "Python", "Vector Search", "Firebase"],
   },
   {
     icon: Code,
-    title: "Full Stack App Development",
-    desc: "End-to-end modern, scalable web app development using Next.js, React, Node.js, and Firebase.",
+    title: "Full-Stack Development",
+    desc: "End-to-end web applications — interface, auth, data, and deployment as one coherent system.",
     details:
-      "I architect and develop complete web applications with secure authentication, APIs, and smooth UI — combining modern frameworks and cloud technologies.",
-    tools: ["Next.js", "React", "Node.js", "Tailwind CSS", "Firebase"],
-    gradient: "from-purple-500/20 via-indigo-500/10 to-transparent",
+      "I build complete applications with Next.js and TypeScript on the frontend, Node.js or FastAPI on the backend, and Firebase or PostgreSQL for data — architected so the pieces stay easy to reason about as the product grows.",
+    bestFor: "New products that need to go from zero to a working, deployable app.",
+    tools: ["Next.js", "React", "TypeScript", "Node.js", "Tailwind CSS"],
   },
   {
     icon: Server,
-    title: "Backend APIs & Dashboards",
-    desc: "Develop secure REST or GraphQL APIs, admin dashboards, and backend systems with advanced data handling.",
+    title: "Backend & APIs",
+    desc: "Reliable APIs, dashboards, and data layers built to hold up once real users show up.",
     details:
-      "I build efficient backend systems that handle complex logic with real-time analytics, admin dashboards, and optimized data management.",
-    tools: ["Express", "MongoDB", "Prisma", "MySQL", "Postman"],
-    gradient: "from-teal-500/20 via-emerald-400/10 to-transparent",
+      "I design REST APIs, admin dashboards, and backend logic with an eye on data integrity, auth, and performance — including async processing and queues when a request shouldn't block the response.",
+    bestFor: "Existing products that need a backend rebuilt, extended, or made production-ready.",
+    tools: ["FastAPI", "PostgreSQL", "Prisma", "MySQL", "REST"],
   },
   {
     icon: Rocket,
-    title: "Deployment & Optimization",
-    desc: "Deploy on Vercel, Firebase, or AWS with CI/CD, SEO, and performance tuning for lightning-fast experiences.",
+    title: "Deployment & Performance",
+    desc: "Getting a build out of localhost and into something fast, monitored, and actually live.",
     details:
-      "I handle complete deployment pipelines — optimizing load speed, SEO, and security — ensuring your app scales reliably in production.",
-    tools: ["Vercel", "AWS", "Docker", "CI/CD", "Cloudflare"],
-    gradient: "from-pink-500/20 via-rose-400/10 to-transparent",
+      "I handle deployment pipelines on Vercel or similar platforms, plus performance passes — load speed, SEO basics, and security fundamentals — so a finished build doesn't stall out before launch.",
+    bestFor: "Projects that are built but not yet shipped, or need a performance pass before launch.",
+    tools: ["Vercel", "CI/CD", "Docker", "Lighthouse", "Cloudflare"],
+  },
+];
+
+const PROCESS = [
+  {
+    icon: Search,
+    step: "01",
+    title: "Understand",
+    desc: "Scope the actual problem before touching a single line of code.",
+  },
+  {
+    icon: PenTool,
+    step: "02",
+    title: "Design",
+    desc: "Plan the architecture and interface so it stays simple to extend.",
+  },
+  {
+    icon: Hammer,
+    step: "03",
+    title: "Build",
+    desc: "Ship in small, working increments — not one giant reveal.",
+  },
+  {
+    icon: CheckCircle2,
+    step: "04",
+    title: "Ship & Support",
+    desc: "Deploy, monitor, and stay reachable after launch.",
   },
 ];
 
 export default function Services() {
-  const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [active, setActive] = useState(0);
+  const activeService = services[active];
 
   return (
     <section
       id="services"
-      className="relative py-28 bg-gradient-to-b from-slate-950 via-slate-900/90 to-slate-950 text-white overflow-hidden"
+      className="relative overflow-hidden bg-[#0A0A0C] py-28 text-[#F3F2EE]"
     >
-      {/* Background Glow */}
-      <div className="absolute top-10 left-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px] animate-pulse" />
-      <div className="absolute bottom-0 right-0 w-[400px] h-[400px] bg-purple-500/10 rounded-full blur-[120px] animate-pulse-slow" />
+      {/* Ambient glow */}
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_30%_100%,rgba(255,90,43,0.055),transparent_60%)]" />
 
-      <div className="max-w-6xl mx-auto px-6 relative z-10 text-center">
-        {/* Title */}
+      <div className="relative z-10 mx-auto max-w-6xl px-6">
+        {/* ================= HEADER ================= */}
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 12 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
+          transition={{ duration: 0.5 }}
           viewport={{ once: true }}
+          className="mb-4 flex items-center justify-center gap-2 font-[var(--font-mono)] text-xs uppercase tracking-widest text-[#8B9098]"
         >
-          <h2 className="text-4xl md:text-5xl font-extrabold mb-4">
-            What <span className="text-cyan-400">I Offer</span>
-          </h2>
-
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            viewport={{ once: true }}
-            className="mx-auto mb-8 h-[3px] w-24 origin-left bg-gradient-to-r from-cyan-400 to-emerald-400 rounded-full"
-          />
-
-          <p className="text-slate-400 max-w-2xl mx-auto mb-16 text-lg leading-relaxed">
-            I develop modern, scalable, and intelligent web applications —
-            helping businesses integrate AI and automation into their digital presence.
-          </p>
+          <span className="text-[#FF5A2B]">//</span>
+          what I offer
         </motion.div>
 
-        {/* Services Grid */}
-        <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {services.map((service, index) => (
-            <motion.div
-              key={index}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.1, duration: 0.6 }}
-              whileHover={{ scale: 1.05, y: -6 }}
-              viewport={{ once: true }}
-              className="relative group cursor-default"
-            >
-              <div
-                className={`absolute inset-0 rounded-2xl bg-gradient-to-tr ${service.gradient} opacity-0 group-hover:opacity-100 blur-2xl transition-all duration-700`}
-              />
+        <motion.h2
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.05 }}
+          viewport={{ once: true }}
+          className="text-center font-[var(--font-display)] text-4xl font-semibold tracking-tight md:text-5xl"
+        >
+          Where I Can <span className="text-[#FF5A2B]">Help</span>
+        </motion.h2>
 
-              <Card className="relative bg-slate-900/60 border border-slate-800 hover:border-cyan-400/50 shadow-lg backdrop-blur-md transition-all duration-500 h-full rounded-2xl overflow-hidden group-hover:shadow-cyan-400/20">
-                <CardHeader className="flex flex-col items-center justify-center mt-4">
-                  <div className="p-4 bg-slate-800/40 rounded-full mb-4 group-hover:bg-cyan-500/10 transition">
-                    <service.icon className="w-10 h-10 text-cyan-400" />
+        <motion.p
+          initial={{ opacity: 0, y: 15 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.15, duration: 0.6 }}
+          viewport={{ once: true }}
+          className="mx-auto mt-5 max-w-2xl text-center text-sm leading-relaxed text-[#8B9098]"
+        >
+          Whether you&apos;re hiring for a role or bringing on someone for a
+          project — here&apos;s the kind of work I take on, and how I
+          approach it.
+        </motion.p>
+
+        {/* ================= EXPLORER ================= */}
+        <div className="mt-14 grid gap-6 lg:grid-cols-[0.85fr_1.15fr]">
+          {/* LEFT — service list */}
+          <div className="space-y-2">
+            {services.map((service, i) => {
+              const isActive = active === i;
+              return (
+                <motion.button
+                  key={service.title}
+                  initial={{ opacity: 0, x: -20 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  transition={{ delay: i * 0.08, duration: 0.5 }}
+                  viewport={{ once: true }}
+                  onClick={() => setActive(i)}
+                  onMouseEnter={() => setActive(i)}
+                  className={`group relative flex w-full items-center gap-4 overflow-hidden rounded-xl border px-5 py-4 text-left transition-all duration-300 ${
+                    isActive
+                      ? "border-[#FF5A2B]/40 bg-[#FF5A2B]/[0.06]"
+                      : "border-white/10 bg-white/[0.02] hover:border-white/20 hover:bg-white/[0.035]"
+                  }`}
+                >
+                  {isActive && (
+                    <motion.span
+                      layoutId="serviceActiveBar"
+                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                      className="absolute left-0 top-0 h-full w-[3px] bg-[#FF5A2B]"
+                    />
+                  )}
+                  <div
+                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors duration-300 ${
+                      isActive
+                        ? "bg-[#FF5A2B]/15 text-[#FF5A2B]"
+                        : "bg-white/[0.04] text-[#8B9098] group-hover:text-[#F3F2EE]"
+                    }`}
+                  >
+                    <service.icon className="h-5 w-5" />
                   </div>
-                  <CardTitle className="text-xl font-semibold text-cyan-400 group-hover:text-white transition-colors duration-300">
-                    {service.title}
-                  </CardTitle>
-                </CardHeader>
+                  <div className="min-w-0 flex-1">
+                    <p
+                      className={`font-[var(--font-display)] text-base font-semibold transition-colors duration-300 ${
+                        isActive ? "text-[#FF5A2B]" : "text-[#F3F2EE]"
+                      }`}
+                    >
+                      {service.title}
+                    </p>
+                    <p className="mt-0.5 line-clamp-1 text-xs text-[#6B6F76]">
+                      {service.desc}
+                    </p>
+                  </div>
+                  <ArrowUpRight
+                    className={`h-4 w-4 shrink-0 transition-all duration-300 ${
+                      isActive
+                        ? "translate-x-0 text-[#FF5A2B] opacity-100"
+                        : "-translate-x-1 text-[#6B6F76] opacity-0 group-hover:translate-x-0 group-hover:opacity-100"
+                    }`}
+                  />
+                </motion.button>
+              );
+            })}
 
-                <CardContent>
-                  <p className="text-slate-300 text-sm leading-relaxed mt-3 px-4 mb-6">
-                    {service.desc}
+            {/* CTA sits under the list on desktop */}
+            <motion.div
+              initial={{ opacity: 0, y: 15 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4, duration: 0.5 }}
+              viewport={{ once: true }}
+              className="hidden rounded-xl border border-white/10 bg-white/[0.02] p-5 lg:block"
+            >
+              <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-widest text-[#6B6F76]">
+                open to
+              </p>
+              <p className="mt-2 text-sm leading-relaxed text-[#B4B8BF]">
+                Internships, freelance builds, and collaborations where I can
+                own real scope — not just tickets.
+              </p>
+              <Link
+                href="#contact"
+                className="mt-4 inline-flex items-center gap-1.5 font-[var(--font-mono)] text-xs uppercase tracking-widest text-[#FF5A2B] transition-colors hover:text-[#FF7A50]"
+              >
+                Get in touch <ArrowUpRight className="h-3.5 w-3.5" />
+              </Link>
+            </motion.div>
+          </div>
+
+          {/* RIGHT — detail panel */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            viewport={{ once: true }}
+            className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-sm"
+          >
+            <div className="flex items-center gap-1.5 border-b border-white/10 px-5 py-3">
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FF5F57]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]" />
+              <span className="h-2.5 w-2.5 rounded-full bg-[#28C840]" />
+              <span className="ml-2 font-[var(--font-mono)] text-[11px] text-[#6B6F76]">
+                service.detail
+              </span>
+            </div>
+
+            <div className="relative min-h-[420px] p-8">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeService.title}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+                >
+                  <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-[#FF5A2B]/10">
+                    <activeService.icon className="h-6 w-6 text-[#FF5A2B]" />
+                  </div>
+
+                  <h3 className="font-[var(--font-display)] text-2xl font-semibold text-[#F3F2EE]">
+                    {activeService.title}
+                  </h3>
+
+                  <p className="mt-4 text-sm leading-relaxed text-[#B4B8BF]">
+                    {activeService.details}
                   </p>
 
-                  {/* Learn More Button */}
-                  <motion.button
-                    whileHover={{ scale: 1.1 }}
-                    onClick={() => setSelectedService(service)}
-                    className="bg-gradient-to-r from-cyan-500 to-emerald-400 text-slate-950 px-4 py-2 rounded-lg text-sm font-semibold shadow-md hover:shadow-cyan-400/40 transition-all duration-300"
+                  <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.02] p-4">
+                    <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-widest text-[#6B6F76]">
+                      best for
+                    </p>
+                    <p className="mt-1.5 text-sm text-[#8B9098]">
+                      {activeService.bestFor}
+                    </p>
+                  </div>
+
+                  <div className="mt-6">
+                    <p className="mb-3 font-[var(--font-mono)] text-[10px] uppercase tracking-widest text-[#6B6F76]">
+                      typically involves
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {activeService.tools.map((tool) => (
+                        <span
+                          key={tool}
+                          className="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 font-[var(--font-mono)] text-[10px] text-[#B4B8BF] transition-colors hover:border-[#FF5A2B]/30 hover:text-[#F3F2EE]"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Link
+                    href="#contact"
+                    className="mt-8 inline-flex items-center gap-2 rounded-lg bg-[#FF5A2B] px-5 py-2.5 text-sm font-medium text-[#0A0A0C] transition-all hover:bg-[#FF7A50]"
                   >
-                    Learn More
-                  </motion.button>
-                </CardContent>
-              </Card>
-            </motion.div>
-          ))}
+                    <Send size={15} />
+                    Discuss a project
+                  </Link>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </motion.div>
+
+          {/* mobile CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.3, duration: 0.5 }}
+            viewport={{ once: true }}
+            className="rounded-xl border border-white/10 bg-white/[0.02] p-5 lg:hidden"
+          >
+            <p className="font-[var(--font-mono)] text-[10px] uppercase tracking-widest text-[#6B6F76]">
+              open to
+            </p>
+            <p className="mt-2 text-sm leading-relaxed text-[#B4B8BF]">
+              Internships, freelance builds, and collaborations where I can
+              own real scope — not just tickets.
+            </p>
+            <Link
+              href="#contact"
+              className="mt-4 inline-flex items-center gap-1.5 font-[var(--font-mono)] text-xs uppercase tracking-widest text-[#FF5A2B] transition-colors hover:text-[#FF7A50]"
+            >
+              Get in touch <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </motion.div>
+        </div>
+
+        {/* ================= PROCESS STRIP ================= */}
+        <div className="mt-24">
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            viewport={{ once: true }}
+            className="mb-8 text-center font-[var(--font-mono)] text-xs uppercase tracking-widest text-[#6B6F76]"
+          >
+            // how a project usually goes
+          </motion.p>
+
+          <div className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 lg:grid-cols-4">
+            {PROCESS.map((step, i) => (
+              <motion.div
+                key={step.step}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ delay: i * 0.1, duration: 0.5 }}
+                viewport={{ once: true }}
+                className="group relative bg-[#0A0A0C] p-6 transition-colors duration-300 hover:bg-white/[0.02]"
+              >
+                <span className="font-[var(--font-mono)] text-[11px] text-[#FF5A2B]/60">
+                  {step.step}
+                </span>
+                <div className="mt-4 flex items-center gap-2.5">
+                  <step.icon className="h-4 w-4 text-[#FF5A2B]" />
+                  <h4 className="font-semibold text-[#F3F2EE]">{step.title}</h4>
+                </div>
+                <p className="mt-2 text-sm leading-relaxed text-[#8B9098]">
+                  {step.desc}
+                </p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </div>
-
-      {/* Dynamic Modal */}
-      <AnimatePresence>
-        {selectedService && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/70 backdrop-blur-md flex items-center justify-center z-50"
-          >
-            <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              transition={{ duration: 0.4 }}
-              className="relative bg-slate-900/80 border border-slate-700 rounded-2xl shadow-2xl max-w-md w-[90%] p-6 overflow-hidden"
-            >
-              {/* ✨ Dynamic Animated Background */}
-              <motion.div
-                className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_#22d3ee_0%,_transparent_70%)] opacity-20"
-                animate={{ rotate: 360 }}
-                transition={{ repeat: Infinity, duration: 12, ease: "linear" }}
-              />
-
-              {/* Pulsing Glow Ring */}
-              <motion.div
-                className="absolute -top-16 left-1/2 -translate-x-1/2 w-80 h-80 rounded-full bg-gradient-to-r from-cyan-500/20 to-emerald-400/20 blur-[100px]"
-                animate={{ scale: [1, 1.15, 1] }}
-                transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-              />
-
-              {/* Close Button */}
-              <button
-                onClick={() => setSelectedService(null)}
-                className="absolute top-4 right-4 text-slate-400 hover:text-cyan-400 transition"
-              >
-                <XCircle size={22} />
-              </button>
-
-              {/* Modal Content */}
-              <div className="relative flex flex-col items-center mb-4 z-10">
-                <div className="p-3 bg-slate-800/50 rounded-full mb-3 border border-cyan-400/20 shadow-cyan-400/10">
-                  <selectedService.icon className="w-8 h-8 text-cyan-400" />
-                </div>
-                <h3 className="text-xl font-semibold text-cyan-400 mb-2">
-                  {selectedService.title}
-                </h3>
-                <p className="text-slate-300 text-sm leading-relaxed text-center max-w-md">
-                  {selectedService.details}
-                </p>
-              </div>
-
-              {/* Tools */}
-              <div className="relative flex flex-wrap gap-2 justify-center mb-6 z-10">
-                {selectedService.tools.map((tool, i) => (
-                  <span
-                    key={i}
-                    className="bg-slate-800/60 border border-slate-700 text-slate-300 px-3 py-1 text-xs rounded-full"
-                  >
-                    {tool}
-                  </span>
-                ))}
-              </div>
-
-              {/* Buttons */}
-              <div className="relative flex justify-center gap-4 z-10">
-                <Link
-                  href="#contact"
-                  onClick={() => setSelectedService(null)}
-                  className="flex items-center gap-2 bg-gradient-to-r from-cyan-500 to-emerald-400 text-slate-950 px-5 py-2 rounded-lg text-sm font-semibold shadow-md hover:shadow-cyan-400/40 transition-all duration-300"
-                >
-                  <Send size={16} /> Hire Me
-                </Link>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  onClick={() => setSelectedService(null)}
-                  className="bg-slate-800 border border-slate-700 text-slate-300 px-5 py-2 rounded-lg text-sm font-semibold hover:border-cyan-400/40 transition-all duration-300"
-                >
-                  Close
-                </motion.button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 }

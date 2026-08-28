@@ -1,6 +1,19 @@
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import type { Metadata } from "next";
+import { Space_Grotesk, Inter, JetBrains_Mono } from "next/font/google";
+
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-display",
+});
+const body = Inter({ subsets: ["latin"], variable: "--font-body" });
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://adityapachouri.site"),
@@ -51,7 +64,7 @@ export const metadata: Metadata = {
   },
   authors: [{ name: "Aditya Pachouri", url: "https://adityapachouri.site" }],
   category: "Portfolio",
-  themeColor: "#0f172a",
+  themeColor: "#0A0A0C",
   robots: {
     index: true,
     follow: true,
@@ -64,12 +77,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${mono.variable}`}
+    >
       <head>
         {/* Favicon & Branding */}
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#0f172a" />
+        <meta name="theme-color" content="#0A0A0C" />
 
         {/* JSON-LD Structured Data (for Google Knowledge Panel) */}
         <script
@@ -92,7 +108,7 @@ export default function RootLayout({
       </head>
 
       <body
-        className="bg-slate-950 text-slate-100 antialiased selection:bg-sky-500/30 selection:text-sky-100"
+        className="bg-[#0A0A0C] font-[var(--font-body)] text-[#F3F2EE] antialiased selection:bg-[#FF5A2B]/30 selection:text-[#FF5A2B]"
       >
         {children}
 
@@ -101,11 +117,12 @@ export default function RootLayout({
           position="bottom-right"
           toastOptions={{
             style: {
-              background: "#0f172a",
-              color: "white",
-              border: "1px solid #22d3ee",
+              background: "#0A0A0C",
+              color: "#F3F2EE",
+              border: "1px solid rgba(255,90,43,0.4)",
               borderRadius: "10px",
-              fontFamily: "Inter, sans-serif",
+              fontFamily: "var(--font-mono), monospace",
+              fontSize: "13px",
             },
           }}
         />

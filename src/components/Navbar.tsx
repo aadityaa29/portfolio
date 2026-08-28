@@ -4,26 +4,38 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, FileDown } from "lucide-react";
 import Link from "next/link";
+import { Space_Grotesk, JetBrains_Mono } from "next/font/google";
+
+const display = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["600", "700"],
+  variable: "--font-display",
+});
+const mono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-mono",
+});
+
+const NAV_ITEMS = [
+  { label: "Home", href: "#hero" },
+  { label: "About", href: "#about" },
+  { label: "Projects", href: "#projects" },
+  { label: "Services", href: "#services" },
+  { label: "Contact", href: "#contact" },
+];
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("hero");
 
-  const navItems = [
-    { label: "Home", href: "#hero" },
-    { label: "About", href: "#about" },
-    { label: "Projects", href: "#projects" },
-    { label: "Services", href: "#services" },
-    { label: "Contact", href: "#contact" },
-  ];
-
   useEffect(() => {
     const handleScroll = () => {
       const scrollPosition = window.scrollY;
       setIsScrolled(scrollPosition > 50);
 
-      const sections = navItems.map((item) => document.querySelector(item.href));
+      const sections = NAV_ITEMS.map((item) => document.querySelector(item.href));
       let currentSection = "hero";
 
       sections.forEach((section) => {
@@ -50,50 +62,48 @@ export default function Navbar() {
       initial={{ y: -80 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-500 ${
+      className={`${display.variable} ${mono.variable} fixed left-0 top-0 z-50 w-full transition-all duration-500 ${
         isScrolled
-          ? "bg-slate-950/85 backdrop-blur-xl border-b border-slate-800 shadow-md"
+          ? "border-b border-white/10 bg-[#0A0A0C]/85 backdrop-blur-xl"
           : "bg-transparent"
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 py-4 flex items-center justify-between">
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4 md:px-10">
         {/* ===== LOGO ===== */}
         <Link
           href="#hero"
-          className="group flex items-center gap-2 text-xl md:text-2xl font-semibold tracking-wide"
+          className="group flex items-center gap-1 font-[var(--font-display)] text-xl font-semibold tracking-wide text-[#F3F2EE] md:text-2xl"
           aria-label="Go to homepage"
         >
           <motion.span
             whileHover={{ rotate: 5, scale: 1.05 }}
             transition={{ type: "spring", stiffness: 300 }}
-            className="text-sky-400"
+            className="text-[#FF5A2B]"
           >
             &lt;
           </motion.span>
-          <span className="text-white group-hover:text-sky-400 transition-colors duration-300">
-            Aditya<span className="text-sky-400">Pachouri</span>
+          <span className="transition-colors duration-300 group-hover:text-[#FF5A2B]">
+            Aditya<span className="text-[#FF5A2B]">Pachouri</span>
           </span>
           <motion.span
             whileHover={{ rotate: -5, scale: 1.05 }}
             transition={{ type: "spring", stiffness: 300 }}
-            className="text-sky-400"
+            className="text-[#FF5A2B]"
           >
             /&gt;
           </motion.span>
         </Link>
 
         {/* ===== DESKTOP MENU ===== */}
-        <div className="hidden md:flex items-center space-x-8">
-          {navItems.map((item) => {
+        <div className="hidden items-center gap-8 md:flex">
+          {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.href.substring(1);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative text-sm font-medium tracking-wide transition-colors ${
-                  isActive
-                    ? "text-sky-400"
-                    : "text-slate-300 hover:text-sky-400"
+                className={`relative font-[var(--font-mono)] text-xs uppercase tracking-widest transition-colors ${
+                  isActive ? "text-[#FF5A2B]" : "text-[#8B9098] hover:text-[#FF5A2B]"
                 }`}
                 aria-label={`Navigate to ${item.label}`}
               >
@@ -101,7 +111,7 @@ export default function Navbar() {
                 {isActive && (
                   <motion.span
                     layoutId="activeNav"
-                    className="absolute -bottom-1 left-0 w-full h-[2px] bg-sky-400 rounded-full"
+                    className="absolute -bottom-1.5 left-0 h-[2px] w-full rounded-full bg-[#FF5A2B]"
                     transition={{ type: "spring", stiffness: 350, damping: 25 }}
                   />
                 )}
@@ -114,16 +124,16 @@ export default function Navbar() {
             href="/adityapachouriresume.pdf"
             target="_blank"
             rel="noopener noreferrer"
-            className="ml-4 flex items-center gap-2 border border-sky-400 text-sky-400 px-4 py-2 rounded-lg font-semibold text-sm hover:bg-sky-500/10 hover:shadow-sky-400/30 transition-all"
+            className="ml-4 flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 font-[var(--font-mono)] text-xs font-medium uppercase tracking-widest text-[#F3F2EE] transition-all hover:border-[#FF5A2B] hover:text-[#FF5A2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0C]"
           >
-            <FileDown size={16} />
+            <FileDown size={14} />
             Resume
           </Link>
 
           {/* Hire Me Button */}
           <Link
             href="#contact"
-            className="ml-2 bg-gradient-to-r from-sky-500 to-emerald-400 text-slate-950 px-4 py-2 rounded-lg font-semibold text-sm shadow hover:shadow-sky-400/30 transition-all"
+            className="ml-2 rounded-lg bg-[#FF5A2B] px-4 py-2 font-[var(--font-mono)] text-xs font-medium uppercase tracking-widest text-[#0A0A0C] transition-all hover:bg-[#FF7A50] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0C]"
           >
             Hire Me
           </Link>
@@ -132,10 +142,10 @@ export default function Navbar() {
         {/* ===== MOBILE MENU BUTTON ===== */}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden text-slate-300 hover:text-sky-400 transition"
+          className="text-[#8B9098] transition hover:text-[#FF5A2B] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF5A2B] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0A0A0C] md:hidden"
           aria-label="Toggle navigation menu"
         >
-          {isOpen ? <X size={26} /> : <Menu size={26} />}
+          {isOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </div>
 
@@ -147,20 +157,18 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.25 }}
-            className="md:hidden bg-slate-900/95 backdrop-blur-lg border-t border-slate-800 py-5 shadow-lg"
+            className="border-t border-white/10 bg-[#0A0A0C]/95 py-5 shadow-lg backdrop-blur-lg md:hidden"
           >
-            <div className="flex flex-col items-center space-y-4">
-              {navItems.map((item) => {
+            <div className="flex flex-col items-center gap-4">
+              {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.href.substring(1);
                 return (
                   <Link
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsOpen(false)}
-                    className={`text-base font-medium transition-colors ${
-                      isActive
-                        ? "text-sky-400"
-                        : "text-slate-300 hover:text-sky-400"
+                    className={`font-[var(--font-mono)] text-sm uppercase tracking-widest transition-colors ${
+                      isActive ? "text-[#FF5A2B]" : "text-[#8B9098] hover:text-[#FF5A2B]"
                     }`}
                     aria-label={`Go to ${item.label} section`}
                   >
@@ -175,9 +183,9 @@ export default function Navbar() {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => setIsOpen(false)}
-                className="border border-sky-400 text-sky-400 px-5 py-2 rounded-lg font-semibold text-sm hover:bg-sky-500/10 hover:shadow-sky-400/30 transition-all flex items-center gap-2"
+                className="flex items-center gap-2 rounded-lg border border-white/15 px-5 py-2 font-[var(--font-mono)] text-xs font-medium uppercase tracking-widest text-[#F3F2EE] transition-all hover:border-[#FF5A2B] hover:text-[#FF5A2B]"
               >
-                <FileDown size={16} />
+                <FileDown size={14} />
                 Resume
               </a>
 
@@ -185,7 +193,7 @@ export default function Navbar() {
               <Link
                 href="#contact"
                 onClick={() => setIsOpen(false)}
-                className="bg-gradient-to-r from-sky-500 to-emerald-400 text-slate-950 px-5 py-2 rounded-lg font-semibold text-sm shadow hover:shadow-sky-400/30 transition-all"
+                className="rounded-lg bg-[#FF5A2B] px-5 py-2 font-[var(--font-mono)] text-xs font-medium uppercase tracking-widest text-[#0A0A0C] transition-all hover:bg-[#FF7A50]"
               >
                 Hire Me
               </Link>

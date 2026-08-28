@@ -37,9 +37,9 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="text-center py-8 border-t border-slate-800 text-slate-500 text-sm tracking-wide">
-        © {new Date().getFullYear()} <span className="text-sky-400">Aditya Pachouri</span>. All rights reserved.
-      </footer>
+      <footer className="border-t border-white/10 bg-[#0A0A0C] py-8 text-center font-[var(--font-mono)] text-sm tracking-wide text-[#6B6F76]">
+  © {new Date().getFullYear()} <span className="text-[#FF5A2B]">Aditya Pachouri</span>. All rights reserved.
+</footer>
     </main>
   );
 }
